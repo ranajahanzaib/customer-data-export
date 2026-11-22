@@ -105,6 +105,22 @@ func TestAPIAdministratorAuthorizationAndTenantIsolation(t *testing.T) {
 	if e = json.Unmarshal(rec.Body.Bytes(), &created); e != nil {
 		t.Fatal(e)
 	}
+	req = httptest.NewRequest(http.MethodGet, "/api/v1/exports/"+created.ID, nil)
+	req.Header.Set("Authorization", "Bearer "+adminA)
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("same-tenant status returned %d: %s", rec.Code, rec.Body.String())
+	}
+	var status struct {
+		Status string `json:"status"`
+	}
+	if e = json.Unmarshal(rec.Body.Bytes(), &status); e != nil {
+		t.Fatal(e)
+	}
+	if status.Status == "" {
+		t.Fatal("same-tenant status response omitted job status")
+	}
 	adminB := apiToken(t, "20000000-0000-4000-8000-000000000002", "10000000-0000-4000-8000-000000000002")
 	req = httptest.NewRequest(http.MethodGet, "/api/v1/exports/"+created.ID, nil)
 	req.Header.Set("Authorization", "Bearer "+adminB)

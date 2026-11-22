@@ -256,7 +256,7 @@ func (a *App) status(w http.ResponseWriter, r *http.Request, p principal) {
 	var tries int
 	var requested time.Time
 	var started, completed, expires *time.Time
-	err := a.DB.QueryRow(r.Context(), `SELECT id,status,progress_phase,verification_status,COALESCE(failure_code,''),COALESCE(failure_message,''),record_count,attachment_count,bytes_written,attempt_count,requested_at,started_at,completed_at,expires_at FROM export_jobs WHERE id=$1 AND tenant_id=$2`, r.PathValue("id"), p.TenantID).Scan(&id, &status, &phase, &verify, &code, &msg, &records, &att, &bytes, &tries, &requested, &started, &completed, &expires)
+	err := a.DB.QueryRow(r.Context(), `SELECT id,status,progress_phase,COALESCE(verification_status,''),COALESCE(failure_code,''),COALESCE(failure_message,''),record_count,attachment_count,bytes_written,attempt_count,requested_at,started_at,completed_at,expires_at FROM export_jobs WHERE id=$1 AND tenant_id=$2`, r.PathValue("id"), p.TenantID).Scan(&id, &status, &phase, &verify, &code, &msg, &records, &att, &bytes, &tries, &requested, &started, &completed, &expires)
 	if err != nil {
 		http.NotFound(w, r)
 		return
